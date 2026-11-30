@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A Lenda de Ganon - Masmorra Lógica</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fontes Retrô Pixeladas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <!-- Biblioteca QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        :root {
+            --zelda-bg: #0f1713;
+            --zelda-panel: #19241e;
+            --zelda-gold: #facc15;
+            --zelda-gold-border: #d4af37;
+            --zelda-green: #22c55e;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'VT323', monospace;
+            background-color: #0c130f;
+            background-image:
+                radial-gradient(#1a2b22 1px, transparent 1px),
+                radial-gradient(#1a2b22 1px, #0c130f 1px);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            color: #f8fafc;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        .font-pixel {
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        .font-vt {
+            font-family: 'VT323', monospace;
+        }
+
+        /* Moldura RPG Clássica estilo Zelda */
+        .zelda-box {
+            background-color: #18221c;
+            border: 4px solid #d4af37;
+            box-shadow:
+                inset 0 0 0 3px #0d1410,
+                0 6px 0 #070b09;
+            border-radius: 8px;
+        }
+
+        .zelda-panel {
+            background-color: #131c17;
+            border: 3px solid #4d6b59;
+            box-shadow: inset 0 0 0 2px #0b110e;
+            border-radius: 6px;
+        }
+
+        /* Botões Retrô 8-bit/16-bit */
+        .btn-retro {
+            font-family: 'Press Start 2P', monospace;
+            transition: transform 0.07s ease, box-shadow 0.07s ease;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .btn-retro:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.85) !important;
+        }
+
+        .btn-retro:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-gold {
+            background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+            color: #1f1904;
+            border: 2px solid #fef08a;
+            box-shadow: 0 4px 0 #854d0e;
+        }
+
+        .btn-green {
+            background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+            color: #052e16;
+            border: 2px solid #bbf7d0;
+            box-shadow: 0 4px 0 #14532d;
+        }
+
+        .btn-red {
+            background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+            color: #ffffff;
+            border: 2px solid #fecaca;
+            box-shadow: 0 4px 0 #7f1d1d;
+        }
+
+        .btn-blue {
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            color: #ffffff;
+            border: 2px solid #bae6fd;
+            box-shadow: 0 4px 0 #0c4a6e;
+        }
+
+        .btn-stone {
+            background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
+            color: #f8fafc;
+            border: 2px solid #94a3b8;
+            box-shadow: 0 4px 0 #0f172a;
+        }
+
+        /* D-Pad Tátil Mobile */
+        .dpad-btn {
+            background: linear-gradient(180deg, #3b5245 0%, #1e2b24 100%);
+            border: 2px solid #86efac;
+            box-shadow: 0 4px 0 #090e0b;
+            color: #f0fdf4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            transition: transform 0.06s;
+        }
+
+        .dpad-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #090e0b;
+            background: #2b3d33;
+        }
+
+        canvas {
+            image-rendering: -moz-crisp-edges;
+            image-rendering: -webkit-crisp-edges;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-float {
+            animation: floatSlow 2.2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-2 sm:p-4">
+
+    <!-- ==================== CABEÇALHO SUPERIOR LIMPO ==================== -->
+    <header class="w-full max-w-lg zelda-box px-3 py-2.5 mb-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+            <!-- Ícone Triforce SVG -->
+            <svg class="w-7 h-7 animate-float shrink-0" viewBox="0 0 32 32">
+                <polygon points="16,3 23,15 9,15" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/>
+                <polygon points="9,15 16,27 2,27" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/>
+                <polygon points="23,15 30,27 16,27" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/>
+            </svg>
+            <div>
+                <h1 class="font-pixel text-[11px] sm:text-xs text-yellow-400 tracking-tight leading-tight">A LENDA DE GANON</h1>
+                <p class="text-emerald-200/80 text-sm sm:text-base leading-none">Masmorra Lógica 8-Bit</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+            <button onclick="openModal('modal-qr')" title="Abrir QR Code para Celular" class="btn-retro btn-blue px-2.5 py-1.5 text-[10px] flex items-center gap-1">
+                <span>📱</span><span>QR CODE</span>
+            </button>
+            <button onclick="showScreen('menu')" title="Voltar ao Menu Inicial" class="btn-retro btn-gold px-2.5 py-1.5 text-[10px]">
+                MENU
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== TELA 1: MENU INICIAL ==================== -->
+    <main id="screen-menu" class="w-full max-w-lg flex-1 flex flex-col justify-center gap-3 my-1">
+        <div class="zelda-box p-4 sm:p-6 text-center flex flex-col items-center">
+            <!-- Prévia dos Sprites Pixel-Art -->
+            <div class="mb-3 flex items-center justify-center gap-4">
+                <canvas id="preview-hero" width="56" height="56" class="w-14 h-14 rounded bg-[#0f1713] border-2 border-yellow-500/60 p-1"></canvas>
+                <canvas id="preview-gold" width="56" height="56" class="w-14 h-14 rounded bg-[#0f1713] border-2 border-yellow-500/60 p-1 animate-float"></canvas>
+                <canvas id="preview-ganon" width="56" height="56" class="w-14 h-14 rounded bg-[#0f1713] border-2 border-yellow-500/60 p-1"></canvas>
+            </div>
+
+            <h2 class="font-pixel text-sm sm:text-base text-yellow-300 mb-2 leading-relaxed">A CAVERNA DO TESOURO!</h2>
+            <p class="text-lg sm:text-xl text-slate-200 leading-snug mb-4">
+                Use sua <span class="text-emerald-300 font-bold">inteligência e dedução</span> para encontrar a Triforce Dourada, evitar os Poços e derrotar Ganon!
+            </p>
+
+            <!-- Botão Principal -->
+            <button onclick="startCampaignLevel(1)" class="btn-retro btn-green w-full py-3.5 px-3 text-xs sm:text-sm mb-3 flex items-center justify-center gap-2">
+                <span>⚔️</span>
+                <span>INICIAR AVENTURA (NÍVEL 1 - 4x4)</span>
+            </button>
+
+            <!-- Seletor de Fases -->
+            <div class="w-full zelda-panel p-3 mb-3 text-left">
+                <label class="font-pixel text-[10px] text-yellow-400 block mb-2">ESCOLHA UMA FASE (4x4 ATÉ 6x6):</label>
+                <div id="level-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <!-- Preenchido via JS -->
+                </div>
+                <button onclick="startRandomLevel()" class="btn-retro btn-blue w-full mt-2.5 py-2.5 text-[10px] sm:text-xs">
+                    🎲 MODO INFINITO ALEATÓRIO
+                </button>
+            </div>
+
+            <!-- Botão Como Jogar / Regras -->
+            <button onclick="openModal('modal-guide')" class="btn-retro btn-stone w-full py-3 px-3 text-[10px] sm:text-xs leading-tight flex items-center justify-center gap-2">
+                <span class="text-base">📜</span>
+                <span>COMO JOGAR / REGRAS</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- ==================== TELA 2: JOGO PRINCIPAL ==================== -->
+    <main id="screen-game" class="w-full max-w-lg flex-1 hidden flex-col justify-between gap-2">
+
+        <!-- HUD Superior -->
+        <div class="zelda-panel px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-base sm:text-lg">
+            <div class="flex items-center gap-3">
+                <span id="hud-level" class="font-pixel text-[10px] sm:text-xs text-yellow-400">NÍVEL 1 (4x4)</span>
+                <span class="flex items-center gap-1 text-emerald-300 font-bold" title="Flechas">
+                    🏹 <span id="arrow-count">1</span>
+                </span>
+                <span class="flex items-center gap-1 font-bold" title="Tesouro">
+                    👑 <span id="gold-status" class="text-slate-400">Buscando</span>
+                </span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-slate-300 text-sm">Passos: <strong id="hud-steps" class="text-emerald-300">0</strong></span>
+                <span class="text-slate-300 text-sm">Pts: <strong id="hud-score" class="text-yellow-300">100</strong></span>
+                <button onclick="askSageHint()" class="btn-retro btn-blue px-2 py-1 text-[9px]" title="Dica Lógica do Sábio">
+                    🧙 DICA DO SÁBIO
+                </button>
+            </div>
+        </div>
+
+        <!-- Painel de Percepções Sensoriais -->
+        <div class="zelda-box px-3 py-2 min-h-[68px] flex flex-col justify-center">
+            <div id="perception-badges" class="flex flex-wrap gap-1.5 mb-1"></div>
+            <p id="narration-text" class="text-base sm:text-lg text-slate-100 leading-tight">
+                Você entrou na caverna pela casa (1,1). Explore com sabedoria!
+            </p>
+        </div>
+
+        <!-- Tabuleiro Canvas Responsivo -->
+        <div class="relative w-full flex flex-col items-center justify-center my-0.5">
+            <div id="board-container" class="zelda-box p-1.5 sm:p-2 bg-[#0d1410] relative flex items-center justify-center w-full max-w-[360px] sm:max-w-[400px] aspect-square">
+                <canvas id="game-canvas" class="w-full h-full rounded cursor-pointer"></canvas>
+
+                <!-- Banner de Modo Marcação Ativo -->
+                <div id="flag-mode-banner" class="hidden absolute top-2 left-1/2 -translate-x-1/2 bg-amber-400 text-slate-950 font-pixel text-[8px] sm:text-[9px] px-2.5 py-1 rounded shadow-lg border border-white pointer-events-none z-10 text-center">
+                    🚩 TOQUE NAS CASAS PARA MARCAR PERIGO
+                </div>
+
+                <!-- Seletor Rápido de Direção para Atirar Flecha -->
+                <div id="shoot-dir-overlay" class="hidden absolute inset-0 bg-black/80 rounded flex flex-col items-center justify-center p-3 z-20">
+                    <p class="font-pixel text-[10px] text-yellow-300 mb-3 text-center">ATIRAR FLECHA PARA QUAL DIREÇÃO?</p>
+                    <div class="grid grid-cols-3 gap-2 w-40 h-40 mb-3">
+                        <div></div>
+                        <button onclick="fireArrowInDirection('UP')" class="btn-retro btn-red text-base flex items-center justify-center">▲</button>
+                        <div></div>
+                        <button onclick="fireArrowInDirection('LEFT')" class="btn-retro btn-red text-base flex items-center justify-center">◀</button>
+                        <div class="flex items-center justify-center text-2xl">🏹</div>
+                        <button onclick="fireArrowInDirection('RIGHT')" class="btn-retro btn-red text-base flex items-center justify-center">▶</button>
+                        <div></div>
+                        <button onclick="fireArrowInDirection('DOWN')" class="btn-retro btn-red text-base flex items-center justify-center">▼</button>
+                        <div></div>
+                    </div>
+                    <button onclick="closeShootOverlay()" class="btn-retro btn-stone px-3 py-1.5 text-[9px]">CANCELAR</button>
+                </div>
+            </div>
+            <p class="text-xs sm:text-sm text-emerald-200/70 mt-1 text-center">
+                Toque em uma casa vizinha para andar ou use o D-Pad abaixo
+            </p>
+        </div>
+
+        <!-- Controles Mobile-First -->
+        <div class="zelda-box p-2.5 sm:p-3 grid grid-cols-12 gap-2 items-center">
+            <!-- D-Pad Direcional -->
+            <div class="col-span-6 flex items-center justify-center">
+                <div class="grid grid-cols-3 gap-1.5 w-[136px] h-[136px] sm:w-[148px] sm:h-[148px]">
+                    <div></div>
+                    <button onclick="handleMove('UP')" class="dpad-btn text-xl font-bold" aria-label="Cima">▲</button>
+                    <div></div>
+                    <button onclick="handleMove('LEFT')" class="dpad-btn text-xl font-bold" aria-label="Esquerda">◀</button>
+                    <div class="bg-[#0f1713] rounded-full border border-emerald-700 flex items-center justify-center text-[10px] text-yellow-400 font-pixel">
+                        <span id="facing-indicator">▶</span>
+                    </div>
+                    <button onclick="handleMove('RIGHT')" class="dpad-btn text-xl font-bold" aria-label="Direita">▶</button>
+                    <div></div>
+                    <button onclick="handleMove('DOWN')" class="dpad-btn text-xl font-bold" aria-label="Baixo">▼</button>
+                    <div></div>
+                </div>
+            </div>
+
+            <!-- Botões de Ação Tática -->
+            <div class="col-span-6 flex flex-col gap-2">
+                <button id="btn-shoot" onclick="openShootOverlay()" class="btn-retro btn-red py-2.5 px-2 text-[10px] leading-tight flex items-center justify-center gap-1.5">
+                    <span>🏹</span>
+                    <span>ATIRAR FLECHA</span>
+                </button>
+
+                <button id="btn-action" onclick="performContextAction()" class="btn-retro btn-gold py-2.5 px-2 text-[10px] leading-tight flex items-center justify-center gap-1.5">
+                    <span id="btn-action-icon">✨</span>
+                    <span id="btn-action-label">PEGAR OURO</span>
+                </button>
+
+                <button id="btn-flag-mode" onclick="toggleFlagMode()" class="btn-retro btn-stone py-2 px-2 text-[9px] leading-tight flex items-center justify-center gap-1.5">
+                    <span>🚩</span>
+                    <span id="btn-flag-label">MARCAR MAPA: OFF</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== MODAL: QR CODE PARA CELULAR ==================== -->
+    <div id="modal-qr" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="zelda-box w-full max-w-sm p-4 text-center flex flex-col items-center">
+            <h3 class="font-pixel text-xs text-yellow-400 mb-2">📲 ABRIR NO CELULAR</h3>
+            <p class="text-base text-slate-200 mb-3 leading-tight">
+                Peça para as crianças apontarem a câmera do celular para o QR Code abaixo:
+            </p>
+
+            <div class="bg-white p-3 rounded-lg border-4 border-yellow-500 mb-3 shadow-lg">
+                <div id="qrcode-container" class="flex items-center justify-center"></div>
+            </div>
+
+            <div class="w-full text-left mb-3">
+                <label class="text-xs text-emerald-200 block mb-1">URL do Jogo (editável para link hospedado):</label>
+                <div class="flex gap-1.5">
+                    <input type="text" id="qr-url-input" class="w-full bg-[#0c130f] border border-emerald-700 rounded px-2 py-1 text-sm text-yellow-200 font-mono" oninput="regenerateQRCode()">
+                    <button onclick="copyGameUrl()" class="btn-retro btn-blue px-2.5 py-1 text-[9px] shrink-0">COPIAR</button>
+                </div>
+                <p id="qr-local-warning" class="hidden text-xs text-amber-300 mt-1 leading-tight">
+                    ⚠️ Arquivo aberto localmente (file://). Para escanear de outros celulares, hospede este arquivo HTML online e cole o link acima.
+                </p>
+            </div>
+
+            <button onclick="closeModal('modal-qr')" class="btn-retro btn-gold w-full py-2.5 text-[10px]">FECHAR</button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: COMO JOGAR / REGRAS ==================== -->
+    <div id="modal-guide" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="zelda-box w-full max-w-md p-4 max-h-[88vh] overflow-y-auto flex flex-col gap-3">
+            <div class="flex items-center justify-between border-b border-emerald-800 pb-2">
+                <h3 class="font-pixel text-xs text-yellow-400">📜 REGRAS DA MASMORRA</h3>
+                <button onclick="closeModal('modal-guide')" class="btn-retro btn-red px-2 py-1 text-[9px]">X</button>
+            </div>
+
+            <div class="space-y-2.5 text-base sm:text-lg text-slate-200 leading-snug">
+                <p><strong class="text-yellow-300">🎯 Objetivo:</strong> Encontre o <span class="text-yellow-300">Ouro Brilhante</span>, pegue-o e volte vivo para a <span class="text-emerald-400">Escada Inicial (1,1)</span> para escapar!</p>
+
+                <div class="zelda-panel p-2.5 space-y-2">
+                    <p class="font-pixel text-[9px] text-emerald-300">AS PISTAS MÁGICAS:</p>
+                    <p>💨 <strong class="text-sky-300">BRISA:</strong> Vento gelado! Existe um <strong>Poço sem fundo</strong> em uma das casas vizinhas (cima, baixo, esquerda ou direita).</p>
+                    <p>🤢 <strong class="text-lime-400">FEDOR:</strong> Fumaça verde! O temível <strong>Ganon</strong> está em uma das casas vizinhas.</p>
+                    <p>✨ <strong class="text-yellow-300">BRILHO:</strong> O <strong>Ouro</strong> está na mesma casa que você! Aperte <em>Pegar Ouro</em>.</p>
+                    <p>🧱 <strong class="text-orange-300">IMPACTO:</strong> Você bateu na parede da caverna.</p>
+                    <p>😱 <strong class="text-red-400">RUGIDO:</strong> Você acertou Ganon com sua flecha!</p>
+                </div>
+
+                <div class="zelda-panel p-2.5 space-y-1.5">
+                    <p class="font-pixel text-[9px] text-yellow-300">COMO PENSAR COMO UM DETETIVE:</p>
+                    <p>Se uma casa <strong>NÃO</strong> tem Brisa nem Fedor, todas as casas vizinhas a ela são <strong>100% SEGURAS</strong>! Use o botão <span class="text-amber-300">🚩 Marcar Mapa</span> para colocar bandeirinhas de Poço ou Ganon nas casas suspeitas.</p>
+                </div>
+            </div>
+
+            <button onclick="closeModal('modal-guide')" class="btn-retro btn-green w-full py-2.5 text-[10px] mt-1">ENTENDI! VAMOS EXPLORAR</button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: FIM DE FASE (VITÓRIA / DERROTA) ==================== -->
+    <div id="modal-endgame" class="fixed inset-0 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="zelda-box w-full max-w-sm p-5 text-center flex flex-col items-center">
+            <div id="endgame-icon" class="text-5xl mb-2 animate-float">🏆</div>
+            <h3 id="endgame-title" class="font-pixel text-sm text-yellow-400 mb-2">VITÓRIA!</h3>
+            <p id="endgame-message" class="text-lg text-slate-200 mb-3 leading-snug"></p>
+            <div class="zelda-panel w-full p-2.5 mb-4 text-base space-y-1">
+                <p>Pontuação: <strong id="endgame-score" class="text-yellow-300">0</strong> • Passos: <strong id="endgame-steps" class="text-emerald-300">0</strong></p>
+                <p id="endgame-lesson" class="text-sm text-cyan-300 mt-1 leading-snug"></p>
+            </div>
+            <div class="flex gap-2 w-full">
+                <button onclick="retryCurrentLevel()" class="btn-retro btn-stone flex-1 py-2.5 text-[9px]">JOGAR DE NOVO</button>
+                <button id="btn-next-level" onclick="nextLevel()" class="btn-retro btn-green flex-1 py-2.5 text-[9px]">PRÓXIMA FASE ▶</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: DICA DO SÁBIO ==================== -->
+    <div id="modal-sage" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="zelda-box w-full max-w-sm p-4 text-center flex flex-col items-center">
+            <div class="text-4xl mb-2">🧙‍♂️</div>
+            <h3 class="font-pixel text-xs text-yellow-400 mb-2">CONSELHO DO SÁBIO</h3>
+            <p id="sage-advice-text" class="text-lg text-slate-100 mb-4 leading-snug zelda-panel p-3 w-full text-left"></p>
+            <button onclick="closeModal('modal-sage')" class="btn-retro btn-green w-full py-2.5 text-[10px]">OBRIGADO, SÁBIO!</button>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST FLUTUANTE ==================== -->
+    <div id="toast-msg" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-[#131c17] border-2 border-yellow-400 text-yellow-200 px-4 py-2 rounded-lg shadow-xl text-base z-50 transition-opacity duration-300 opacity-0 pointer-events-none text-center max-w-[90vw]"></div>
+
+    <!-- ==================== LÓGICA DO JOGO ==================== -->
+    <script>
+        /**
+         * ============================================================================
+         * 1. EFEITOS SONOROS 8-BIT SINTETIZADOS (WEB AUDIO API)
+         * ============================================================================
+         */
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) audioCtx = new AudioCtx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type = 'square', duration = 0.1, delay = 0, vol = 0.05) {
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+
+        const SFX = {
+            step: () => playTone(240, 'triangle', 0.06, 0, 0.05),
+            bump: () => playTone(110, 'sawtooth', 0.14, 0, 0.07),
+            flag: () => { playTone(587.33, 'square', 0.06); playTone(880, 'square', 0.08, 0.06); },
+            shoot: () => { playTone(720, 'sawtooth', 0.08, 0, 0.07); playTone(380, 'sawtooth', 0.12, 0.07, 0.07); },
+            scream: () => {
+                playTone(310, 'sawtooth', 0.15, 0, 0.09);
+                playTone(210, 'sawtooth', 0.2, 0.14, 0.09);
+                playTone(130, 'sawtooth', 0.35, 0.32, 0.09);
+            },
+            gold: () => [523.25, 659.25, 783.99, 1046.50].forEach((n, i) => playTone(n, 'square', 0.12, i * 0.09, 0.07)),
+            win: () => [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50].forEach((n, i) => playTone(n, 'square', 0.13, i * 0.11, 0.07)),
+            lose: () => [392.00, 369.99, 349.23, 329.63, 261.63].forEach((n, i) => playTone(n, 'sawtooth', 0.18, i * 0.15, 0.07))
+        };
+
+        /**
+         * ============================================================================
+         * 2. SPRITES PIXEL-ART ESTILO ZELDA (INCLUINDO GANON 24x24 FIEL À IMAGEM)
+         * ============================================================================
+         */
+        const PALETTE = {
+            '.': null,
+            'K': '#090d0b', // Contorno / sombra preta
+            'G': '#16a34a', // Túnica verde Link
+            'g': '#4ade80', // Gorro verde claro
+            'S': '#fed7aa', // Pele Link
+            'Y': '#facc15', // Ouro / Cabelo
+            'y': '#ca8a04', // Ouro sombra
+            'B': '#78350f', // Madeira escudo / botas
+            'E': '#94a3b8', // Lâmina espada / metal
+            'W': '#ffffff', // Branco brilho / presas / caveira / espinhos
+            'R': '#991b1b', // Armadura e capa vermelho-escuro do Ganon
+            'r': '#dc2626', // Vermelho vivo olhos / detalhes
+            'N': '#29b6f6', // Pele azul-ciano vibrante do Ganon (referência)
+            'n': '#0284c7', // Sombra azul-ciano do Ganon
+            'L': '#84cc16', // Fumaça verde fedor
+            'l': '#bef264', // Fumaça verde clara
+            'C': '#38bdf8', // Brisa azul
+            'c': '#bae6fd', // Brisa azul clara
+            'D': '#18241d', // Piso masmorra escuro
+            'd': '#24352b', // Piso masmorra borda
+            'M': '#334155', // Parede pedra
+            'm': '#475569', // Parede pedra clara
+            'O': '#020617'  // Abismo preto do poço
+        };
+
+        const PIXEL_MATRICES = {
+            // Herói/Link com gorro verde, escudo e espada (16x16)
+            hero: [
+                ".....ggggg......",
+                "....ggggggg.....",
+                "...ggYYYYYgg....",
+                "...gYSSSSSYg..E.",
+                "...KKSKSKSKK..E.",
+                "....SSSSSSS...E.",
+                "..BBGGGGGGG..EEE",
+                ".BYYGGGGGGGg..B.",
+                ".BYYGGGGGGGSS...",
+                ".BYYGBBBBBGSS...",
+                "..BBGGGGGGG.....",
+                "....GGGGGGG.....",
+                "....BB...BB.....",
+                "...BBB...BBB....",
+                "................",
+                "................"
+            ],
+            // Ganon pixel-art 24x24 baseado na imagem de referência:
+            // Pele azul-ciano (N), capa/armadura vermelha (R), espinhos/presas/caveira brancos (W) e sombra preta (K)
+            ganon: [
+                "..........RRRR..........",
+                ".......NNNWRRWNNN.......",
+                ".....NNNNNRRRRNNNNN.....",
+                "...W.NNNNNWWWWNNNNN.W...",
+                "..WW.NNWNNRKKRNNWNN.WW..",
+                ".WWWRNNNNNRNNRNNNNNRWWW.",
+                ".WRRRNNNNWNNNNWNNNNRRRW.",
+                "WRRRRNNNNWWNNWWNNNNRRRRW",
+                "RRRRWNNNNNNNNNNNNNNWRRRR",
+                "RRRRRRRRRRRRRRRRRRRRRRRR",
+                "RRRRRRRRRWWWWWWWRRRRRRRR",
+                ".NNNRRRRRRRRRRRRRRRRNNN.",
+                ".NNNNRRRRRWWWWWRRRRRNNNN",
+                ".NNNNRRRRRRRRRRRRRRRNNNN",
+                ".NNNNRRRRRWWWWWRRRRRNNNN",
+                ".WNNNRRRRRWKKKWRRRRRNNNW",
+                ".NNNNRRRRRWWWWWRRRRRNNNN",
+                ".NNNNRRRRRWRWRWRRRRRNNNN",
+                "..NNNRRRRRRRRRRRRRRRNNN.",
+                "..NN..NNNNRRRRRNNNN..NN.",
+                "......NNNN.RRR.NNNN.....",
+                ".....NNNNN.....NNNNN....",
+                "....RRRRRR.....RRRRRR...",
+                "...WRWRWRR.....RRWRWRW.."
+            ],
+            // Ouro / Triforce brilhante (16x16)
+            gold: [
+                "................",
+                ".......YY.......",
+                "......YWWY......",
+                ".....YWWWWY.....",
+                ".....YYYYYY.....",
+                "....YYYYYYYY....",
+                "...YYyYYYYyYY...",
+                "...YY......YY...",
+                "..YWWY....YWWY..",
+                ".YWWWWY..YWWWWY.",
+                ".YYYYYY..YYYYYY.",
+                "YYYYYYYYYYYYYYYY",
+                "YYYYYYYYYYYYYYYY",
+                "................",
+                "................",
+                "................"
+            ],
+            // Poço sem fundo (16x16)
+            pit: [
+                "....mmmmmmmm....",
+                "..mmMMMMMMMMmm..",
+                ".mMMKKKKKKKKMMm.",
+                ".mMKOOOOOOOOOMm.",
+                "mMKOOOOOOOOOOOMm",
+                "mMOOOOOOOOOOOOMm",
+                "mMOOOOOOOOOOOOMm",
+                "mMOOOOOOOOOOOOMm",
+                "mMOOOOOOOOOOOOMm",
+                "mMOOOOOOOOOOOOMm",
+                "mMKOOOOOOOOOOOMm",
+                ".mMKOOOOOOOOOMm.",
+                ".mMMKKKKKKKKMMm.",
+                "..mmMMMMMMMMmm..",
+                "....mmmmmmmm....",
+                "................"
+            ],
+            // Piso de masmorra Zelda (16x16)
+            floor: [
+                "dddddddddddddddd",
+                "dDDDDDDDDDDDDDDd",
+                "dDDDDDDDDDDDDDDd",
+                "dDDDDdDDDDDDDDDd",
+                "dDDDDDDDDDDDDDDd",
+                "dDDDDDDDDDDDDDDd",
+                "dDDDDDDDDdDDDDDd",
+                "dddddddddddddddd",
+                "dddddddddddddddd",
+                "dDDDDDDDDDDDDDDd",
+                "dDDDDDDDDDDDDDDd",
+                "dDDdDDDDDDDDDDDd",
+                "dDDDDDDDDDDDDDDd",
+                "dDDDDDDDDDDdDDDd",
+                "dDDDDDDDDDDDDDDd",
+                "dddddddddddddddd"
+            ],
+            // Brisa / Vento azul (16x16)
+            breeze: [
+                "................",
+                "....cccc........",
+                "..ccCCCCcc......",
+                ".cCC....CCc.....",
+                "..........Cc....",
+                "......cccccc....",
+                "....ccCCCCCCcc..",
+                "..ccCC......CCc.",
+                "..............Cc",
+                "....cccccc......",
+                "..ccCCCCCCcc....",
+                ".cCC......CCc...",
+                "............Cc..",
+                "................",
+                "................",
+                "................"
+            ],
+            // Fedor / Fumaça verde (16x16)
+            stench: [
+                "....l......l....",
+                "...lLl....lLl...",
+                "...lLl....lLl...",
+                "....lLl..lLl....",
+                ".....lL..lL.....",
+                "....lLl..lLl....",
+                "...lLl....lLl...",
+                "...lL......lL...",
+                "....lL....lL....",
+                ".....lL..lL.....",
+                "......l..l......",
+                "................",
+                "................",
+                "................",
+                "................",
+                "................"
+            ],
+            // Bandeira de Poço (Vermelha)
+            flagPit: [
+                "...KK...........",
+                "..KrrK..........",
+                "..KrrrrK........",
+                "..KrrrrrrK......",
+                "..KrrrrK........",
+                "..KrrK..........",
+                "..KK............",
+                "..KK............",
+                "..KK............",
+                "..KK............",
+                ".KKKK...........",
+                "KKKKKK..........",
+                "................",
+                "................",
+                "................",
+                "................"
+            ],
+            // Bandeira de Ganon (Azul-Ciano como a pele do Ganon)
+            flagGanon: [
+                "...KK...........",
+                "..KNNK..........",
+                "..KNNNNK........",
+                "..KNNNNNNK......",
+                "..KNNNNK........",
+                "..KNNK..........",
+                "..KK............",
+                "..KK............",
+                "..KK............",
+                "..KK............",
+                ".KKKK...........",
+                "KKKKKK..........",
+                "................",
+                "................",
+                "................",
+                "................"
+            ]
+        };
+
+        const SPRITES = {};
+
+        function buildSprites() {
+            Object.keys(PIXEL_MATRICES).forEach(key => {
+                const matrix = PIXEL_MATRICES[key];
+                const h = matrix.length;
+                const w = matrix[0].length;
+                const c = document.createElement('canvas');
+                c.width = w;
+                c.height = h;
+                const ctx = c.getContext('2d');
+
+                // Sombra retrô projetada para o sprite do Ganon
+                if (key === 'ganon') {
+                    for (let y = 0; y < h; y++) {
+                        for (let x = 0; x < w; x++) {
+                            if (PALETTE[matrix[y][x]]) {
+                                ctx.fillStyle = '#070a09';
+                                if (x + 1 < w && y + 1 < h) {
+                                    ctx.fillRect(x + 1, y + 1, 1, 1);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                for (let y = 0; y < h; y++) {
+                    for (let x = 0; x < w; x++) {
+                        const color = PALETTE[matrix[y][x]];
+                        if (color) {
+                            ctx.fillStyle = color;
+                            ctx.fillRect(x, y, 1, 1);
+                        }
+                    }
+                }
+                SPRITES[key] = c;
+            });
+        }
+
+        function renderMenuPreviews() {
+            const draw = (id, key) => {
+                const cvs = document.getElementById(id);
+                if (!cvs || !SPRITES[key]) return;
+                const ctx = cvs.getContext('2d');
+                ctx.imageSmoothingEnabled = false;
+                ctx.clearRect(0, 0, cvs.width, cvs.height);
+                ctx.drawImage(SPRITES[key], 4, 4, cvs.width - 8, cvs.height - 8);
+            };
+            draw('preview-hero', 'hero');
+            draw('preview-gold', 'gold');
+            draw('preview-ganon', 'ganon');
+        }
+
+        /**
+         * ============================================================================
+         * 3. FASES PROGRESSIVAS (4x4 ATÉ 6x6) E GERADOR GARANTIDO VIA BFS
+         * ============================================================================
+         */
+        const CAMPAIGN_LEVELS = [
+            { id: 1, name: 'Nível 1: Iniciação', size: 4, pits: 1, desc: '4x4 • 1 Poço' },
+            { id: 2, name: 'Nível 2: Caverna',   size: 4, pits: 2, desc: '4x4 • 2 Poços' },
+            { id: 3, name: 'Nível 3: Labirinto', size: 5, pits: 3, desc: '5x5 • 3 Poços' },
+            { id: 4, name: 'Nível 4: Abismo',    size: 5, pits: 4, desc: '5x5 • 4 Poços' },
+            { id: 5, name: 'Nível 5: Fortaleza', size: 6, pits: 5, desc: '6x6 • 5 Poços' },
+            { id: 6, name: 'Nível 6: Santuário', size: 6, pits: 6, desc: '6x6 • 6 Poços' }
+        ];
+
+        function getNeighbors(x, y, size) {
+            const dirs = [
+                { dx: 0, dy: -1, dir: 'UP' },
+                { dx: 0, dy: 1, dir: 'DOWN' },
+                { dx: -1, dy: 0, dir: 'LEFT' },
+                { dx: 1, dy: 0, dir: 'RIGHT' }
+            ];
+            return dirs
+                .map(d => ({ x: x + d.dx, y: y + d.dy, dir: d.dir }))
+                .filter(n => n.x >= 0 && n.x < size && n.y >= 0 && n.y < size);
+        }
+
+        // Garante via Busca em Largura (BFS) que o Ouro é alcançável sem cair em poços
+        function isMapSolvable(size, pits, gold) {
+            const visited = Array.from({ length: size }, () => Array(size).fill(false));
+            const queue = [{ x: 0, y: size - 1 }];
+            visited[size - 1][0] = true;
+
+            const hasPit = (x, y) => pits.some(p => p.x === x && p.y === y);
+
+            while (queue.length > 0) {
+                const curr = queue.shift();
+                if (curr.x === gold.x && curr.y === gold.y) return true;
+
+                for (const next of getNeighbors(curr.x, curr.y, size)) {
+                    if (!visited[next.y][next.x] && !hasPit(next.x, next.y)) {
+                        visited[next.y][next.x] = true;
+                        queue.push(next);
+                    }
+                }
+            }
+            return false;
+        }
+
+        function generateMapData(levelConfig) {
+            const size = levelConfig.size;
+            const start = { x: 0, y: size - 1 };
+            // Protege a casa inicial e suas adjacências imediatas contra morte no 1º movimento
+            const safeZone = new Set([
+                `${start.x},${start.y}`,
+                `${start.x + 1},${start.y}`,
+                `${start.x},${start.y - 1}`
+            ]);
+
+            for (let attempt = 0; attempt < 250; attempt++) {
+                const pool = [];
+                for (let y = 0; y < size; y++) {
+                    for (let x = 0; x < size; x++) {
+                        if (!safeZone.has(`${x},${y}`)) {
+                            pool.push({ x, y });
+                        }
+                    }
+                }
+                pool.sort(() => Math.random() - 0.5);
+
+                const gold = pool.pop();
+                const ganon = pool.pop();
+                const pits = pool.slice(0, levelConfig.pits);
+
+                if (gold && ganon && isMapSolvable(size, pits, gold)) {
+                    return { config: levelConfig, size, start, gold, ganon, pits };
+                }
+            }
+
+            // Fallback garantido
+            return {
+                config: levelConfig,
+                size: 4,
+                start: { x: 0, y: 3 },
+                gold: { x: 3, y: 0 },
+                ganon: { x: 2, y: 1 },
+                pits: [{ x: 1, y: 1 }, { x: 2, y: 3 }]
+            };
+        }
+
+        /**
+         * ============================================================================
+         * 4. ESTADO DO JOGO, REGRAS DA MASMORRA E DICA LÓGICA DO SÁBIO
+         * ============================================================================
+         */
+        let gameState = {
+            currentLevelId: 1,
+            isRandomMode: false,
+            map: null,
+            player: { x: 0, y: 0 },
+            facing: 'RIGHT',
+            visited: [],
+            flags: [], // null | 'PIT' | 'GANON'
+            hasArrow: true,
+            ganonAlive: true,
+            hasGold: false,
+            steps: 0,
+            score: 100,
+            flagMode: false,
+            gameOver: false
+        };
+
+        let toastTimeout = null;
+
+        function showToast(msg) {
+            const el = document.getElementById('toast-msg');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => el.classList.add('opacity-0'), 3200);
+        }
+
+        function showScreen(screenName) {
+            const menu = document.getElementById('screen-menu');
+            const game = document.getElementById('screen-game');
+            if (screenName === 'menu') {
+                menu.classList.remove('hidden');
+                menu.classList.add('flex');
+                game.classList.add('hidden');
+                game.classList.remove('flex');
+            } else {
+                menu.classList.add('hidden');
+                menu.classList.remove('flex');
+                game.classList.remove('hidden');
+                game.classList.add('flex');
+                resizeGameCanvas();
+            }
+        }
+
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (id === 'modal-qr') initQRCodeModal();
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderLevelGrid() {
+            const grid = document.getElementById('level-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            CAMPAIGN_LEVELS.forEach(lvl => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-retro btn-stone py-2 px-2 text-[9px] flex flex-col items-center gap-1';
+                btn.innerHTML = `<span class="text-yellow-300">NÍVEL ${lvl.id}</span><span class="font-vt text-sm text-emerald-200">${lvl.desc}</span>`;
+                btn.onclick = () => startCampaignLevel(lvl.id);
+                grid.appendChild(btn);
+            });
+        }
+
+        function startCampaignLevel(levelId) {
+            const cfg = CAMPAIGN_LEVELS.find(l => l.id === levelId) || CAMPAIGN_LEVELS[0];
+            gameState.currentLevelId = cfg.id;
+            gameState.isRandomMode = false;
+            initLevel(cfg);
+        }
+
+        function startRandomLevel() {
+            const sizes = [4, 5, 6];
+            const size = sizes[Math.floor(Math.random() * sizes.length)];
+            const cfg = {
+                id: '∞',
+                name: 'Masmorra Infinita',
+                size,
+                pits: size - 1,
+                desc: `${size}x${size} • Aleatório`
+            };
+            gameState.isRandomMode = true;
+            initLevel(cfg);
+        }
+
+        function initLevel(levelConfig) {
+            const map = generateMapData(levelConfig);
+            const size = map.size;
+
+            gameState = {
+                ...gameState,
+                map,
+                player: { ...map.start },
+                facing: 'RIGHT',
+                visited: Array.from({ length: size }, () => Array(size).fill(false)),
+                flags: Array.from({ length: size }, () => Array(size).fill(null)),
+                hasArrow: true,
+                ganonAlive: true,
+                hasGold: false,
+                steps: 0,
+                score: 100,
+                flagMode: false,
+                gameOver: false
+            };
+
+            gameState.visited[map.start.y][map.start.x] = true;
+            closeShootOverlay();
+            showScreen('game');
+            updateHUD();
+            evaluateCurrentCell(true);
+            drawBoard();
+        }
+
+        function retryCurrentLevel() {
+            closeModal('modal-endgame');
+            if (gameState.isRandomMode) {
+                startRandomLevel();
+            } else {
+                startCampaignLevel(gameState.currentLevelId);
+            }
+        }
+
+        function nextLevel() {
+            closeModal('modal-endgame');
+            if (gameState.isRandomMode) {
+                startRandomLevel();
+            } else {
+                const nextId = (gameState.currentLevelId % CAMPAIGN_LEVELS.length) + 1;
+                startCampaignLevel(nextId);
+            }
+        }
+
+        function getPerceptionsAt(x, y) {
+            const { size, pits, ganon, gold } = gameState.map;
+            const neighbors = getNeighbors(x, y, size);
+            const breeze = neighbors.some(n => pits.some(p => p.x === n.x && p.y === n.y));
+            const stench = gameState.ganonAlive && neighbors.some(n => n.x === ganon.x && n.y === ganon.y);
+            const glitter = !gameState.hasGold && gold.x === x && gold.y === y;
+            return { breeze, stench, glitter };
+        }
+
+        function evaluateCurrentCell(isInitial = false) {
+            const { x, y } = gameState.player;
+            const { breeze, stench, glitter } = getPerceptionsAt(x, y);
+
+            const badgesEl = document.getElementById('perception-badges');
+            const narrationEl = document.getElementById('narration-text');
+            badgesEl.innerHTML = '';
+
+            const clues = [];
+
+            if (glitter) {
+                badgesEl.innerHTML += `<span class="bg-yellow-500/20 border border-yellow-400 text-yellow-200 px-2 py-0.5 rounded text-sm">✨ BRILHO DE OURO!</span>`;
+                clues.push('Algo dourado brilha no chão! Aperte "PEGAR OURO".');
+            }
+            if (breeze) {
+                badgesEl.innerHTML += `<span class="bg-sky-500/20 border border-sky-400 text-sky-200 px-2 py-0.5 rounded text-sm">💨 BRISA GELADA</span>`;
+                clues.push('Você sente uma brisa... há um Poço em uma casa vizinha!');
+            }
+            if (stench) {
+                badgesEl.innerHTML += `<span class="bg-lime-500/20 border border-lime-400 text-lime-200 px-2 py-0.5 rounded text-sm">🤢 FEDOR TERRÍVEL</span>`;
+                clues.push('Que cheiro forte! Ganon está espreitando em uma sala vizinha!');
+            }
+
+            if (!glitter && !breeze && !stench) {
+                badgesEl.innerHTML = `<span class="bg-emerald-500/20 border border-emerald-500 text-emerald-200 px-2 py-0.5 rounded text-sm">🍃 AR PURO E SEGURO</span>`;
+                if (gameState.hasGold && x === gameState.map.start.x && y === gameState.map.start.y) {
+                    clues.push('Você chegou na escada de saída com o Ouro! Aperte "ESCAPAR"!');
+                } else if (isInitial) {
+                    clues.push('Entrada segura! As casas vizinhas aqui não têm perigos.');
+                } else {
+                    clues.push('Nenhum perigo ao redor desta sala. Todas as casas vizinhas são seguras!');
+                }
+            }
+
+            narrationEl.textContent = clues.join(' ');
+            updateContextActionButton(glitter);
+        }
+
+        function updateContextActionButton(hasGlitterHere) {
+            const btn = document.getElementById('btn-action');
+            const icon = document.getElementById('btn-action-icon');
+            const label = document.getElementById('btn-action-label');
+            const { x, y } = gameState.player;
+            const atExitWithGold = gameState.hasGold && x === gameState.map.start.x && y === gameState.map.start.y;
+
+            if (hasGlitterHere) {
+                btn.disabled = false;
+                btn.className = 'btn-retro btn-gold py-2.5 px-2 text-[10px] leading-tight flex items-center justify-center gap-1.5 animate-pulse';
+                icon.textContent = '✨';
+                label.textContent = 'PEGAR OURO';
+            } else if (atExitWithGold) {
+                btn.disabled = false;
+                btn.className = 'btn-retro btn-green py-2.5 px-2 text-[10px] leading-tight flex items-center justify-center gap-1.5 animate-pulse';
+                icon.textContent = '🚪';
+                label.textContent = 'ESCAPAR!';
+            } else {
+                btn.disabled = true;
+                btn.className = 'btn-retro btn-stone py-2.5 px-2 text-[10px] leading-tight flex items-center justify-center gap-1.5';
+                icon.textContent = '✨';
+                label.textContent = gameState.hasGold ? 'VOLTE À SAÍDA' : 'SEM OURO AQUI';
+            }
+        }
+
+        function performContextAction() {
+            if (gameState.gameOver) return;
+            const { x, y } = gameState.player;
+            const { glitter } = getPerceptionsAt(x, y);
+
+            if (glitter) {
+                gameState.hasGold = true;
+                gameState.score += 500;
+                SFX.gold();
+                showToast('👑 Você pegou o Ouro! Volte até a escada inicial!');
+                updateHUD();
+                evaluateCurrentCell();
+                drawBoard();
+                return;
+            }
+
+            if (gameState.hasGold && x === gameState.map.start.x && y === gameState.map.start.y) {
+                triggerVictory();
+            }
+        }
+
+        function handleMove(dir) {
+            if (gameState.gameOver) return;
+            const deltas = {
+                UP: { dx: 0, dy: -1, arrow: '▲' },
+                DOWN: { dx: 0, dy: 1, arrow: '▼' },
+                LEFT: { dx: -1, dy: 0, arrow: '◀' },
+                RIGHT: { dx: 1, dy: 0, arrow: '▶' }
+            };
+            const d = deltas[dir];
+            if (!d) return;
+
+            gameState.facing = dir;
+            document.getElementById('facing-indicator').textContent = d.arrow;
+
+            const nx = gameState.player.x + d.dx;
+            const ny = gameState.player.y + d.dy;
+            const size = gameState.map.size;
+
+            if (nx < 0 || nx >= size || ny < 0 || ny >= size) {
+                SFX.bump();
+                showToast('🧱 Impacto! Há uma parede de pedra nessa direção.');
+                drawBoard();
+                return;
+            }
+
+            if (gameState.flagMode) {
+                cycleCellFlag(nx, ny);
+                return;
+            }
+
+            gameState.player = { x: nx, y: ny };
+            gameState.visited[ny][nx] = true;
+            gameState.steps += 1;
+            gameState.score = Math.max(0, gameState.score - 5);
+            SFX.step();
+
+            updateHUD();
+            drawBoard();
+
+            // Verifica perigos
+            const inPit = gameState.map.pits.some(p => p.x === nx && p.y === ny);
+            const hitGanon = gameState.ganonAlive && gameState.map.ganon.x === nx && gameState.map.ganon.y === ny;
+
+            if (inPit) {
+                triggerDefeat(
+                    '🕳️',
+                    'CAIU NO POÇO!',
+                    'Você escorregou em um abismo sem fundo na escuridão!',
+                    'Dica: Sempre que sentir Brisa, marque as casas vizinhas suspeitas antes de avançar.'
+                );
+                return;
+            }
+
+            if (hitGanon) {
+                triggerDefeat(
+                    'GANON_SPRITE',
+                    'DERROTADO POR GANON!',
+                    'O temível Ganon estava escondido bem nesta sala!',
+                    'Dica: Quando sentir Fedor, tente cercar a posição de Ganon ou use sua flecha!'
+                );
+                return;
+            }
+
+            evaluateCurrentCell();
+        }
+
+        function toggleFlagMode() {
+            gameState.flagMode = !gameState.flagMode;
+            const btn = document.getElementById('btn-flag-mode');
+            const label = document.getElementById('btn-flag-label');
+            const banner = document.getElementById('flag-mode-banner');
+
+            if (gameState.flagMode) {
+                btn.className = 'btn-retro btn-gold py-2 px-2 text-[9px] leading-tight flex items-center justify-center gap-1.5';
+                label.textContent = 'MARCAR MAPA: ON';
+                banner.classList.remove('hidden');
+                showToast('🚩 Toque em qualquer casa desconhecida para marcar Poço ou Ganon!');
+            } else {
+                btn.className = 'btn-retro btn-stone py-2 px-2 text-[9px] leading-tight flex items-center justify-center gap-1.5';
+                label.textContent = 'MARCAR MAPA: OFF';
+                banner.classList.add('hidden');
+            }
+        }
+
+        function cycleCellFlag(x, y) {
+            if (gameState.visited[y][x]) {
+                showToast('Esta casa já foi visitada e é segura!');
+                return;
+            }
+            const curr = gameState.flags[y][x];
+            if (curr === null) {
+                gameState.flags[y][x] = 'PIT';
+                showToast('🚩 Marcado como suspeita de POÇO');
+            } else if (curr === 'PIT') {
+                gameState.flags[y][x] = 'GANON';
+                showToast('🚩 Marcado como suspeita de GANON');
+            } else {
+                gameState.flags[y][x] = null;
+                showToast('Marcação removida');
+            }
+            SFX.flag();
+            drawBoard();
+        }
+
+        function openShootOverlay() {
+            if (gameState.gameOver) return;
+            if (!gameState.hasArrow) {
+                showToast('🏹 Você já disparou sua única flecha!');
+                return;
+            }
+            document.getElementById('shoot-dir-overlay').classList.remove('hidden');
+        }
+
+        function closeShootOverlay() {
+            document.getElementById('shoot-dir-overlay').classList.add('hidden');
+        }
+
+        function fireArrowInDirection(dir) {
+            closeShootOverlay();
+            if (!gameState.hasArrow || gameState.gameOver) return;
+
+            gameState.hasArrow = false;
+            gameState.score = Math.max(0, gameState.score - 25);
+            SFX.shoot();
+
+            const deltas = {
+                UP: { dx: 0, dy: -1 },
+                DOWN: { dx: 0, dy: 1 },
+                LEFT: { dx: -1, dy: 0 },
+                RIGHT: { dx: 1, dy: 0 }
+            };
+            const d = deltas[dir];
+            const size = gameState.map.size;
+            let ax = gameState.player.x + d.dx;
+            let ay = gameState.player.y + d.dy;
+            let hit = false;
+
+            while (ax >= 0 && ax < size && ay >= 0 && ay < size) {
+                if (gameState.ganonAlive && ax === gameState.map.ganon.x && ay === gameState.map.ganon.y) {
+                    hit = true;
+                    break;
+                }
+                ax += d.dx;
+                ay += d.dy;
+            }
+
+            updateHUD();
+
+            if (hit) {
+                gameState.ganonAlive = false;
+                gameState.score += 300;
+                setTimeout(() => SFX.scream(), 180);
+                showToast('😱 RUGIDO ECOANDO! Você derrotou Ganon!');
+                evaluateCurrentCell();
+                drawBoard();
+            } else {
+                showToast('💨 A flecha bateu na parede... Ganon não estava nessa linha.');
+            }
+            updateHUD();
+        }
+
+        function askSageHint() {
+            const { x, y } = gameState.player;
+            const { breeze, stench, glitter } = getPerceptionsAt(x, y);
+            const size = gameState.map.size;
+            const neighbors = getNeighbors(x, y, size);
+            const unvisitedNeighbors = neighbors.filter(n => !gameState.visited[n.y][n.x]);
+
+            let advice = '';
+
+            if (glitter) {
+                advice = 'O Ouro está bem debaixo dos seus pés! Aperte o botão amarelo "PEGAR OURO" agora mesmo.';
+            } else if (gameState.hasGold) {
+                advice = 'Você já está com o tesouro! Volte apenas pelas casas iluminadas que você já visitou até a escada inicial.';
+            } else if (!breeze && !stench) {
+                advice = 'Como não há Brisa nem Fedor aqui, todas as casas vizinhas são 100% seguras para caminhar!';
+            } else if (unvisitedNeighbors.length === 1 && (breeze || stench)) {
+                const target = unvisitedNeighbors[0];
+                const col = target.x + 1;
+                const row = size - target.y;
+                if (stench && !breeze && gameState.hasArrow) {
+                    advice = `Dedução perfeita! Como todas as outras saídas já foram visitadas, Ganon só pode estar na casa (${col},${row}). Mire e atire sua flecha!`;
+                } else {
+                    advice = `Atenção: a única casa desconhecida ao redor é (${col},${row}). Como você sente perigo aqui, evite entrar nela!`;
+                }
+            } else {
+                advice = 'Você sente perigo próximo, mas há mais de uma casa desconhecida ao redor. Volte por um caminho seguro já visitado para observar esse local de outro ângulo!';
+            }
+
+            document.getElementById('sage-advice-text').textContent = advice;
+            openModal('modal-sage');
+        }
+
+        function triggerVictory() {
+            gameState.gameOver = true;
+            gameState.score += 500;
+            SFX.win();
+            drawBoard();
+
+            document.getElementById('endgame-icon').textContent = '🏆';
+            document.getElementById('endgame-title').textContent = 'VITÓRIA NA MASMORRA!';
+            document.getElementById('endgame-message').textContent = 'Você resgatou o Ouro e escapou vivo usando o raciocínio lógico!';
+            document.getElementById('endgame-score').textContent = gameState.score;
+            document.getElementById('endgame-steps').textContent = gameState.steps;
+            document.getElementById('endgame-lesson').textContent = 'Excelente dedução! Você analisou as pistas de Brisa e Fedor como um verdadeiro herói.';
+            openModal('modal-endgame');
+        }
+
+        function triggerDefeat(icon, title, message, lesson) {
+            gameState.gameOver = true;
+            SFX.lose();
+            drawBoard();
+
+            const iconEl = document.getElementById('endgame-icon');
+            if (icon === 'GANON_SPRITE' && SPRITES.ganon) {
+                iconEl.innerHTML = '';
+                const cvs = document.createElement('canvas');
+                cvs.width = 72;
+                cvs.height = 72;
+                cvs.className = 'w-18 h-18 mx-auto rounded bg-[#0f1713] border-2 border-red-500/70 p-1';
+                const ctx = cvs.getContext('2d');
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(SPRITES.ganon, 4, 4, 64, 64);
+                iconEl.appendChild(cvs);
+            } else {
+                iconEl.textContent = icon;
+            }
+
+            document.getElementById('endgame-title').textContent = title;
+            document.getElementById('endgame-message').textContent = message;
+            document.getElementById('endgame-score').textContent = gameState.score;
+            document.getElementById('endgame-steps').textContent = gameState.steps;
+            document.getElementById('endgame-lesson').textContent = lesson;
+            openModal('modal-endgame');
+        }
+
+        function updateHUD() {
+            const cfg = gameState.map.config;
+            document.getElementById('hud-level').textContent = `NÍVEL ${cfg.id} (${cfg.size}x${cfg.size})`;
+            document.getElementById('arrow-count').textContent = gameState.hasArrow ? '1' : '0';
+
+            const goldEl = document.getElementById('gold-status');
+            if (gameState.hasGold) {
+                goldEl.textContent = 'Coletado!';
+                goldEl.className = 'text-yellow-300';
+            } else {
+                goldEl.textContent = 'Buscando';
+                goldEl.className = 'text-slate-400';
+            }
+
+            document.getElementById('hud-steps').textContent = gameState.steps;
+            document.getElementById('hud-score').textContent = gameState.score;
+            document.getElementById('btn-shoot').disabled = !gameState.hasArrow;
+        }
+
+        /**
+         * ============================================================================
+         * 5. RENDERIZAÇÃO DO TABULEIRO PIXEL-ART RESPONSIVO
+         * ============================================================================
+         */
+        function resizeGameCanvas() {
+            const container = document.getElementById('board-container');
+            const canvas = document.getElementById('game-canvas');
+            if (!container || !canvas) return;
+            const rect = container.getBoundingClientRect();
+            const side = Math.max(240, Math.floor(rect.width - 16));
+            canvas.width = side;
+            canvas.height = side;
+            drawBoard();
+        }
+
+        function drawBoard() {
+            const canvas = document.getElementById('game-canvas');
+            if (!canvas || !gameState.map) return;
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = false;
+
+            const size = gameState.map.size;
+            const tile = canvas.width / size;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                    const px = x * tile;
+                    const py = y * tile;
+                    const isVisited = gameState.visited[y][x];
+                    const revealAll = gameState.gameOver;
+
+                    if (isVisited || revealAll) {
+                        ctx.drawImage(SPRITES.floor, px, py, tile, tile);
+                        if (!isVisited && revealAll) {
+                            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+                            ctx.fillRect(px, py, tile, tile);
+                        }
+
+                        // Escada de Entrada/Saída
+                        if (x === gameState.map.start.x && y === gameState.map.start.y) {
+                            ctx.strokeStyle = '#4ade80';
+                            ctx.lineWidth = 3;
+                            ctx.strokeRect(px + tile * 0.14, py + tile * 0.14, tile * 0.72, tile * 0.72);
+                            ctx.fillStyle = '#86efac';
+                            ctx.font = `bold ${Math.max(9, Math.floor(tile * 0.16))}px "Press Start 2P"`;
+                            ctx.textAlign = 'center';
+                            ctx.fillText('SAÍDA', px + tile / 2, py + tile * 0.28);
+                        }
+
+                        // Percepções visuais discretas nas casas visitadas
+                        const { breeze, stench } = getPerceptionsAt(x, y);
+                        if (breeze) {
+                            ctx.drawImage(SPRITES.breeze, px + 2, py + 2, tile * 0.45, tile * 0.45);
+                        }
+                        if (stench) {
+                            ctx.drawImage(SPRITES.stench, px + tile * 0.52, py + 2, tile * 0.45, tile * 0.45);
+                        }
+
+                        // Poços
+                        if (gameState.map.pits.some(p => p.x === x && p.y === y)) {
+                            ctx.drawImage(SPRITES.pit, px + tile * 0.1, py + tile * 0.1, tile * 0.8, tile * 0.8);
+                        }
+
+                        // Ganon
+                        if (gameState.map.ganon.x === x && gameState.map.ganon.y === y && gameState.ganonAlive) {
+                            ctx.drawImage(SPRITES.ganon, px + tile * 0.06, py + tile * 0.06, tile * 0.88, tile * 0.88);
+                        }
+
+                        // Ouro
+                        if (!gameState.hasGold && gameState.map.gold.x === x && gameState.map.gold.y === y) {
+                            ctx.drawImage(SPRITES.gold, px + tile * 0.15, py + tile * 0.15, tile * 0.7, tile * 0.7);
+                        }
+                    } else {
+                        // Névoa de Guerra
+                        ctx.fillStyle = '#0d1511';
+                        ctx.fillRect(px, py, tile, tile);
+
+                        const flag = gameState.flags[y][x];
+                        if (flag === 'PIT') {
+                            ctx.drawImage(SPRITES.flagPit, px + tile * 0.2, py + tile * 0.15, tile * 0.6, tile * 0.65);
+                        } else if (flag === 'GANON') {
+                            ctx.drawImage(SPRITES.flagGanon, px + tile * 0.2, py + tile * 0.15, tile * 0.6, tile * 0.65);
+                        } else {
+                            ctx.fillStyle = '#2c4236';
+                            ctx.font = `${Math.max(12, Math.floor(tile * 0.28))}px "Press Start 2P"`;
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText('?', px + tile / 2, py + tile / 2);
+                        }
+                    }
+
+                    // Coordenada cartesiana educativa no canto inferior direito
+                    ctx.fillStyle = 'rgba(203, 213, 225, 0.55)';
+                    ctx.font = `${Math.max(10, Math.floor(tile * 0.18))}px "VT323"`;
+                    ctx.textAlign = 'right';
+                    ctx.textBaseline = 'bottom';
+                    ctx.fillText(`${x + 1},${size - y}`, px + tile - 4, py + tile - 2);
+
+                    // Borda da célula
+                    ctx.strokeStyle = '#334d3f';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(px, py, tile, tile);
+                }
+            }
+
+            // Desenha o Herói na posição atual
+            const hx = gameState.player.x * tile;
+            const hy = gameState.player.y * tile;
+            ctx.drawImage(SPRITES.hero, hx + tile * 0.08, hy + tile * 0.08, tile * 0.84, tile * 0.84);
+        }
+
+        /**
+         * ============================================================================
+         * 6. GERADOR DE QR CODE E INTERAÇÕES DE TOQUE / TECLADO
+         * ============================================================================
+         */
+        function initQRCodeModal() {
+            const input = document.getElementById('qr-url-input');
+            const warning = document.getElementById('qr-local-warning');
+            const currentUrl = window.location.href;
+
+            if (!input.value) {
+                input.value = currentUrl;
+            }
+
+            if (currentUrl.startsWith('file://')) {
+                warning.classList.remove('hidden');
+            } else {
+                warning.classList.add('hidden');
+            }
+
+            regenerateQRCode();
+        }
+
+        function regenerateQRCode() {
+            const container = document.getElementById('qrcode-container');
+            const input = document.getElementById('qr-url-input');
+            if (!container || !input) return;
+
+            container.innerHTML = '';
+            const url = input.value.trim() || window.location.href;
+
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(container, {
+                    text: url,
+                    width: 180,
+                    height: 180,
+                    colorDark: '#0f1713',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            }
+        }
+
+        function copyGameUrl() {
+            const input = document.getElementById('qr-url-input');
+            if (!input) return;
+            input.select();
+            input.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            showToast('📋 Link copiado para a área de transferência!');
+        }
+
+        function setupControls() {
+            const canvas = document.getElementById('game-canvas');
+            if (canvas) {
+                canvas.addEventListener('click', (e) => {
+                    if (gameState.gameOver || !gameState.map) return;
+                    const rect = canvas.getBoundingClientRect();
+                    const size = gameState.map.size;
+                    const col = Math.floor(((e.clientX - rect.left) / rect.width) * size);
+                    const row = Math.floor(((e.clientY - rect.top) / rect.height) * size);
+
+                    if (col < 0 || col >= size || row < 0 || row >= size) return;
+
+                    if (gameState.flagMode) {
+                        cycleCellFlag(col, row);
+                        return;
+                    }
+
+                    const dx = col - gameState.player.x;
+                    const dy = row - gameState.player.y;
+
+                    if (Math.abs(dx) + Math.abs(dy) === 1) {
+                        if (dx === 1) handleMove('RIGHT');
+                        else if (dx === -1) handleMove('LEFT');
+                        else if (dy === 1) handleMove('DOWN');
+                        else if (dy === -1) handleMove('UP');
+                    } else if (dx === 0 && dy === 0) {
+                        performContextAction();
+                    } else {
+                        showToast('👣 Toque em uma casa vizinha para caminhar!');
+                    }
+                });
+            }
+
+            window.addEventListener('keydown', (e) => {
+                if (document.getElementById('screen-game').classList.contains('hidden')) return;
+                const keyMap = {
+                    ArrowUp: 'UP', w: 'UP', W: 'UP',
+                    ArrowDown: 'DOWN', s: 'DOWN', S: 'DOWN',
+                    ArrowLeft: 'LEFT', a: 'LEFT', A: 'LEFT',
+                    ArrowRight: 'RIGHT', d: 'RIGHT', D: 'RIGHT'
+                };
+                if (keyMap[e.key]) {
+                    e.preventDefault();
+                    handleMove(keyMap[e.key]);
+                } else if (e.key === ' ' || e.key === 'Enter') {
+                    e.preventDefault();
+                    performContextAction();
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (!document.getElementById('screen-game').classList.contains('hidden')) {
+                    resizeGameCanvas();
+                }
+            });
+        }
+
+        window.onload = function () {
+            buildSprites();
+            renderMenuPreviews();
+            renderLevelGrid();
+            setupControls();
+        };
+    </script>
+</body>
+</html>
